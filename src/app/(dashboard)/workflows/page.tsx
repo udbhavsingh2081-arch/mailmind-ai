@@ -69,7 +69,7 @@ export default function WorkflowsPage() {
   };
 
   const toggleActive = (id: string) => {
-    saveWorkflows(workflows.map((wf) => (wf.id === id ? { ...wf, active: !wf.active } : wf)));
+    saveWorkflows(workflows.map((wf: any) => (wf.id === id ? { ...wf, active: !wf.active } : wf)));
   };
 
   const deleteWorkflow = (id: string) => {

@@ -176,7 +176,7 @@ export async function getThread(accessToken: string, threadId: string, refreshTo
     id: threadId,
     format: 'full',
   });
-  return (thread.data.messages || []).map((msg) => {
+  return (thread.data.messages || []).map((msg: any) => {
     const headers = msg.payload?.headers || [];
     const parsed = parseHeaders(headers);
     const labels = msg.labelIds || [];

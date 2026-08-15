@@ -44,7 +44,7 @@ export function EmailClientList({
     if (selectedIds.size === filteredEmails.length) {
       setSelectedIds(new Set())
     } else {
-      setSelectedIds(new Set(filteredEmails.map((e) => e.id)))
+      setSelectedIds(new Set(filteredEmails.map((e: any) => e.id)))
     }
   }
 
