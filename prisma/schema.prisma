@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String?
+  email         String        @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  emails        Email[]
+  analytics     Analytics[]
+  workflows     Workflow[]
+  settings      UserSettings?
+  chatMessages  ChatMessage[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Email {
+  id              String      @id @default(cuid())
+  userId          String
+  to              String
+  from            String      @default("")
+  subject         String
+  body            String
+  status          String      @default("draft")
+  folder          String      @default("inbox")
+  isStarred       Boolean     @default(false)
+  isDraft         Boolean     @default(false)
+  isTrash         Boolean     @default(false)
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  gmailMessageId  String?
+  threadId        String?
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drafts          AIDraft[]
+  analytics       Analytics[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model AIDraft {
+  id               String   @id @default(cuid())
+  emailId          String
+  prompt           String
+  generatedContent String
+  tone             String   @default("professional")
+  email            Email    @relation(fields: [emailId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+}
+
+model Analytics {
+  id            String    @id @default(cuid())
+  userId        String
+  emailId       String?
+  category      String    @default("neutral")
+  replyReceived Boolean   @default(false)
+  repliedAt     DateTime?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email         Email?    @relation(fields: [emailId], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now())
+}
+
+model Workflow {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  steps       String   @default("[]")
+  isActive    Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserSettings {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  aiProvider     String  @default("gemini")
+  openaiApiKey   String  @default("")
+  geminiApiKey   String  @default("")
+  emailSignature String  @default("")
+  autoReply      Boolean @default(false)
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String
+  content   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
