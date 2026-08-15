@@ -116,7 +116,7 @@ export async function GET(req: NextRequest) {
       const finalUserId = dbUser.id
 
       await prisma.email.createMany({
-        data: starterEmails.map((e) => ({
+        data: starterEmails.map((e: any) => ({
           userId: finalUserId,
           to: e.to,
           from: e.from,
