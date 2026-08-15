@@ -136,7 +136,7 @@ export async function GET(req: NextRequest) {
       })
     }
 
-    const formattedEmails = dbEmails.map((e) => ({
+    const formattedEmails = dbEmails.map((e: any) => ({
       id: e.id,
       threadId: e.threadId || `t-${e.id}`,
       from: e.from || 'me',
